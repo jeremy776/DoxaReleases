@@ -1,0 +1,35 @@
+name: Verify and publish DoxaView
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numeric version without v
+        required: true
+        type: string
+      channel:
+        required: true
+        type: choice
+        options: [stable, beta]
+      publish:
+        description: Publish the verified draft and update the channel
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: doxaview-releases
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node publish.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+          PUBLISH: ${{ inputs.publish }}
+
