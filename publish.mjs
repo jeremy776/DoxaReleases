@@ -6,7 +6,7 @@ assert.ok(['stable','beta'].includes(c));
 const api='https://api.github.com/repos/jeremy776/DoxaReleases';
 async function request(path,method='GET',body,asset=false){
   const r=await fetch(api+path,{method,headers:{Authorization:'Bearer '+GH_TOKEN,
-    Accept:asset?'application/octet-stream':'application/vnd.github+json',
+    Accept:asset?(path.startsWith('/contents/')?'application/vnd.github.raw+json':'application/octet-stream'):'application/vnd.github+json',
     'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
   if(!r.ok) throw Error(method+' '+path+' '+r.status);
   return asset?Buffer.from(await r.arrayBuffer()):r.json();
